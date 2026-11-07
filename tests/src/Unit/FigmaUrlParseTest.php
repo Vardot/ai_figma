@@ -6,6 +6,7 @@ namespace Drupal\Tests\ai_figma\Unit;
 
 use Drupal\ai_figma\FigmaContextClient;
 use Drupal\Tests\UnitTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -68,9 +69,8 @@ class FigmaUrlParseTest extends UnitTestCase {
 
   /**
    * @covers ::parseFigmaUrl
-   *
-   * @dataProvider urlProvider
    */
+  #[DataProvider('urlProvider')]
   public function testParseFigmaUrl(string $url, string $expected_file_key, string $expected_node_id): void {
     $result = FigmaContextClient::parseFigmaUrl($url);
 

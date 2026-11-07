@@ -1,0 +1,7 @@
+# Deprecations raised by contributed dependencies (key) while these tests run
+# on the next Drupal major. They are not this module's to fix. The CI appends
+# Drupal core's own list to this file.
+# See https://project.pages.drupalcode.org/gitlab_templates/jobs/phpunit/#deprecations
+
+%Code in key\.module is deprecated in drupal:11\.5\.0%
+%Do the same in (implementation|child class) "Drupal\\key\\%

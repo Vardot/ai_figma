@@ -80,7 +80,7 @@ class FigmaListDesignPages extends FunctionCallBase implements ExecutableFunctio
   /**
    * {@inheritdoc}
    */
-  public function execute() {
+  public function execute(?object $object = NULL) {
     if (
       !$this->currentUser->hasPermission('use ai figma design context')
       && !$this->currentUser->hasPermission('administer ai agents')

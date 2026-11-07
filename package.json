@@ -1,12 +1,12 @@
 {
-  "packageManager": "yarn@4.9.3",
+  "packageManager": "yarn@4.18.1",
   "name": "ai_figma",
   "private": true,
   "description": "Varbase E2E (Playwright + Cucumber) BDD suite for the AI Figma Drupal module: drives a freshly installed site to prove the admin settings page, the AI configuration and the status report load with no PHP errors.",
   "license": "GPL-2.0",
   "engines": {
-    "node": ">= 22.0",
-    "yarn": ">= 1.6"
+    "node": ">= 24.0",
+    "yarn": ">= 4.18.1"
   },
   "keywords": [
     "Drupal",
@@ -25,11 +25,11 @@
     "generate-reports": "generate-reports"
   },
   "devDependencies": {
-    "@cucumber/cucumber": "10.0.1",
-    "@cucumber/pretty-formatter": "1.0.0",
+    "@cucumber/cucumber": "^10.0.1",
+    "@cucumber/pretty-formatter": "^1.0.0",
     "@vardot/varbase-e2e": "^2.0.7",
-    "eslint": "~8",
-    "eslint-config-prettier": "~8"
+    "eslint": "^8.0.0",
+    "eslint-config-prettier": "^8.0.0"
   },
   "resolutions": {
     "@cucumber/pretty-formatter": "1.0.0",

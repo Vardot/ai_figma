@@ -16,6 +16,9 @@ include:
       - '/includes/include.drupalci.workflows.yml'
 
 variables:
+  # No yarn.lock is committed; Yarn 4 defaults to immutable installs and would
+  # refuse to create one. Allow lockfile creation in CI for every job.
+  YARN_ENABLE_IMMUTABLE_INSTALLS: "false"
   # Test against adjacent core versions too, not just the current one.
   OPT_IN_TEST_PREVIOUS_MINOR: 1
   OPT_IN_TEST_NEXT_MINOR: 1
@@ -32,6 +35,17 @@ variables:
 .composer-base:
   before_script:
     - composer require --dev --no-update "twig/twig:<3.30"
+  variables:
+    # Every composer job, variants included: Drupal core's own Yarn 4.9.1 would
+    # read the project .yarnrc.yml (Yarn >= 4.14 keys) too.
+    YARN_RC_FILENAME: .yarnrc.core.yml
+    YARN_NODE_LINKER: node-modules
+
+stylelint:
+  variables:
+    # Drupal core's own Yarn 4.9.1 would read the project .yarnrc.yml (Yarn >= 4.14 keys) too.
+    YARN_RC_FILENAME: .yarnrc.core.yml
+    YARN_NODE_LINKER: node-modules
 
 # Blocking quality gates: Drupal + DrupalPractice coding standards and PHPStan.
 phpcs:
@@ -39,6 +53,25 @@ phpcs:
 
 phpstan:
   allow_failure: false
+
+# The next-major lane runs on Drupal core main (12.x, not released yet). Its
+# composer job is advisory in drupal/gitlab_templates and cannot resolve until
+# every dependency allows Drupal 12, so the phpstan job that needs it is advisory
+# too. Without this it inherits the blocking phpstan setting above.
+phpstan (next major):
+  allow_failure: true
+
+# The next major (Drupal 12) can only be resolved by letting the lenient plugin
+# accept the dependencies that do not declare Drupal 12 yet.
+composer (next major):
+  variables:
+    _LENIENT_ALLOW_LIST: "ai,ai_agents,easy_encryption"
+
+# Drupal core 11.5+ fails a test on any deprecation it reports. Ignore the ones
+# raised by dependencies, listed in .deprecation-ignore.txt.
+phpunit (next major):
+  variables:
+    DRUPAL_DEPRECATION_FILTER_CONFIG: '{"projectIgnoreFile":"$CI_PROJECT_DIR/.deprecation-ignore.txt"}'
 
 # Spelling is advisory - a dictionary miss should not block the pipeline.
 cspell:
@@ -85,9 +118,9 @@ cspell:
       - tests/reports
     expire_in: 1 week
   before_script:
-    # Node 22 + Playwright (yarn 4 needs node-modules linker; varbase-e2e's
+    # Node 24 + Playwright (yarn 4 needs node-modules linker; varbase-e2e's
     # postinstall can clobber cucumber.js, so back it up around yarn install).
-    - curl -fsSL https://deb.nodesource.com/setup_22.x | bash -
+    - curl -fsSL https://deb.nodesource.com/setup_24.x | bash -
     - apt-get install -y nodejs
     - 'test -f .yarnrc.yml || echo "nodeLinker: node-modules" > .yarnrc.yml'
     - cp cucumber.js .cucumber.js.bak
